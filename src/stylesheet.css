@@ -1,0 +1,102 @@
+/* Material Island — colores de la marca (Ink, Blue 40/80/90) sobre negro, como en Android. */
+
+.mi-island {
+  background-color: #000;
+  color: #fff;
+  font-feature-settings: "tnum";
+}
+
+/* ---------- compacta ---------- */
+
+.mi-compact { spacing: 10px; }
+
+.mi-compact-clock { font-weight: 600; font-size: 13px; color: #fff; }
+.mi-compact-title { font-weight: 600; font-size: 12.5px; color: #fff; max-width: 150px; }
+
+.mi-art { background-color: #1f1f1f; }
+.mi-art-fallback { color: #a8c7fa; }
+.mi-art-big { background-color: #1f2a3c; }
+
+.mi-bars { spacing: 2px; }
+.mi-bar { background-color: #a8c7fa; border-radius: 2px; }
+
+/* ---------- tarjetas ---------- */
+
+.mi-card { padding: 16px 18px 14px 16px; spacing: 10px; }
+
+.mi-caption { font-size: 11.5px; color: #a8c7fa; font-weight: 600; }
+.mi-title { font-size: 15px; font-weight: 700; color: #fff; }
+.mi-body { font-size: 13px; color: #c4c7c5; }
+.mi-time { font-size: 11.5px; color: #c4c7c5; min-width: 34px; text-align: center; }
+
+.mi-media-top { spacing: 14px; }
+.mi-media-text { spacing: 1px; }
+.mi-media-progress { spacing: 8px; padding: 0 2px; }
+.mi-media-controls { spacing: 18px; }
+
+.mi-ctl {
+  width: 40px; height: 40px;
+  border-radius: 20px;
+  color: #fff;
+  transition-duration: 120ms;
+}
+.mi-ctl:hover { background-color: rgba(255, 255, 255, 0.1); }
+.mi-ctl:active { background-color: rgba(255, 255, 255, 0.18); }
+.mi-ctl .mi-button-icon { icon-size: 20px; }
+
+/* Botón principal: tonal M3 (primary oscuro) con forma que se "aprieta" al pulsar. */
+.mi-ctl-main {
+  width: 56px; height: 40px;
+  border-radius: 14px;
+  background-color: #a8c7fa;
+  color: #062e6f;
+}
+.mi-ctl-main:hover { background-color: #bcd3fb; }
+.mi-ctl-main:active { background-color: #d3e3fd; border-radius: 20px; }
+
+.mi-level-track { background-color: rgba(255, 255, 255, 0.16); }
+.mi-level-fill { background-color: #a8c7fa; }
+.mi-level-over { background-color: #ffb4ab; }
+
+/* ---------- avisos ---------- */
+
+.mi-banner-row { spacing: 14px; }
+.mi-banner-text { spacing: 1px; }
+.mi-banner-icon { background-color: #d3e3fd; }
+.mi-banner-icon .mi-art-fallback { color: #0b57d0; }
+
+.mi-close {
+  width: 28px; height: 28px; border-radius: 14px;
+  color: #c4c7c5;
+}
+.mi-close:hover { background-color: rgba(255, 255, 255, 0.1); color: #fff; }
+.mi-close .mi-button-icon { icon-size: 14px; }
+
+.mi-banner-actions { spacing: 8px; padding-left: 58px; }
+.mi-pill {
+  height: 34px;
+  border-radius: 17px;
+  background-color: #1f2a3c;
+  color: #d3e3fd;
+  font-size: 13px; font-weight: 600;
+  padding: 0 14px;
+}
+.mi-pill:hover { background-color: #2a3a54; }
+.mi-pill:active { background-color: #0b57d0; color: #fff; }
+
+/* ---------- OSD y batería ---------- */
+
+.mi-osd-icon { color: #fff; }
+.mi-osd-label { font-size: 13px; font-weight: 600; }
+.mi-osd-pct { font-size: 13px; font-weight: 600; min-width: 26px; text-align: right; }
+
+.mi-power-left { spacing: 8px; }
+.mi-power-label { font-size: 13px; font-weight: 600; }
+.mi-power-pct { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; }
+.mi-tone-charge .mi-power-icon,
+.mi-tone-charge .mi-power-pct { color: #6dd58c; }
+.mi-tone-charge .mi-power-fill { background-color: #6dd58c; }
+.mi-tone-error .mi-power-icon,
+.mi-tone-error .mi-power-pct { color: #ff8a80; }
+.mi-tone-error .mi-power-fill { background-color: #ff8a80; }
+.mi-tone-neutral .mi-power-icon { color: #c4c7c5; }

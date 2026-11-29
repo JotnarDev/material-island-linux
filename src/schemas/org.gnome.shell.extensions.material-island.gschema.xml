@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.material-island" path="/org/gnome/shell/extensions/material-island/">
+    <!-- Posición -->
+    <key name="position" type="s">
+      <choices><choice value="bottom"/><choice value="top"/></choices>
+      <default>'bottom'</default>
+      <summary>Screen edge the island sits on</summary>
+    </key>
+    <key name="alignment" type="s">
+      <choices><choice value="left"/><choice value="center"/><choice value="right"/></choices>
+      <default>'center'</default>
+      <summary>Horizontal alignment</summary>
+    </key>
+    <key name="margin-vertical" type="i">
+      <range min="0" max="400"/>
+      <default>12</default>
+      <summary>Distance from the top or bottom edge (px)</summary>
+    </key>
+    <key name="margin-horizontal" type="i">
+      <range min="0" max="2000"/>
+      <default>24</default>
+      <summary>Distance from the side when aligned left or right (px)</summary>
+    </key>
+    <key name="size" type="i">
+      <range min="26" max="48"/>
+      <default>34</default>
+      <summary>Height of the compact pill (px)</summary>
+    </key>
+    <key name="hide-in-overview" type="b">
+      <default>true</default>
+      <summary>Hide while Activities is open</summary>
+    </key>
+    <!-- Colores -->
+    <key name="background-color" type="s">
+      <default>'#000000'</default>
+      <summary>Island background colour</summary>
+    </key>
+    <key name="background-opacity" type="i">
+      <range min="40" max="100"/>
+      <default>100</default>
+      <summary>Background opacity (%)</summary>
+    </key>
+    <key name="accent-color" type="s">
+      <default>'#A8C7FA'</default>
+      <summary>Accent colour (equaliser, bars, play button)</summary>
+    </key>
+    <!-- Actividades -->
+    <key name="show-media" type="b"><default>true</default><summary>Show music</summary></key>
+    <key name="show-notifications" type="b"><default>true</default><summary>Show notifications</summary></key>
+    <key name="show-osd" type="b"><default>true</default><summary>Show volume and brightness</summary></key>
+    <key name="show-battery" type="b"><default>true</default><summary>Show battery events</summary></key>
+    <key name="notification-duration" type="i">
+      <range min="2" max="30"/>
+      <default>5</default>
+      <summary>Seconds a notification stays on the island</summary>
+    </key>
+  </schema>
+</schemalist>

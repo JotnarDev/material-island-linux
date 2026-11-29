@@ -12,8 +12,6 @@ import * as MessageTray from 'resource:///org/gnome/shell/ui/messageTray.js';
 
 import {Art, iconButton, label, pillButton} from '../ui.js';
 
-const DURATION = 5000;
-
 class BannerView {
     constructor(src, item) {
         const n = item.notification;
@@ -75,8 +73,9 @@ class BannerView {
 }
 
 export class NotificationSource {
-    constructor(island) {
+    constructor(island, settings) {
         this._island = island;
+        this._settings = settings;
         this._seq = 0;
         const tray = Main.messageTray;
         this._tray = tray;
@@ -93,7 +92,7 @@ export class NotificationSource {
             id: `notification-${++this._seq}`,
             transient: true,
             startExpanded: true,
-            duration: n.urgency === MessageTray.Urgency.CRITICAL ? 0 : DURATION,
+            duration: n.urgency === MessageTray.Urgency.CRITICAL ? 0 : this._settings.get_int('notification-duration') * 1000,
             notification: n,
             buildView: () => new BannerView(this, item),
         };

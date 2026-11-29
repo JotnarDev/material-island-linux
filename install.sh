@@ -10,6 +10,7 @@ if [ -e "$DEST" ] && [ ! -L "$DEST" ]; then
   echo "Ya existe $DEST y no es un enlace: lo dejo como está." >&2
   exit 1
 fi
+glib-compile-schemas "$SRC/schemas"
 ln -sfn "$SRC" "$DEST"
 echo "Enlazado: $DEST -> $SRC"
 echo "X11: Alt+F2, escribe r, Enter.  Wayland: cierra sesión y vuelve a entrar."

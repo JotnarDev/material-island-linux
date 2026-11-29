@@ -1,4 +1,5 @@
-// La isla: una pastilla negra centrada abajo en la pantalla que cambia de forma con muelles.
+// La isla: una pastilla que cambia de forma con muelles. Dónde va, qué tamaño y colores tiene
+// lo decide el usuario en Preferencias (ver schemas/ y prefs.js).
 //
 // Las fuentes (música, notificaciones, OSD, batería) le pasan "items":
 //   { id, priority, transient, duration, startExpanded, hasExpanded, buildView(mode), activate?() }
@@ -15,15 +16,19 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SpringSet} from './spring.js';
 
 const EXPANDED_RADIUS = 28;
-const COMPACT_HEIGHT = 34;
-const BOTTOM_MARGIN = 12;     // px entre la isla y el borde inferior
 const FADE_OUT = 110;
 const FADE_IN = 160;
 const LEAVE_COLLAPSE = 2500;   // ms fuera de la isla expandida antes de recogerse
 const HOVER_RESUME = 1800;     // ms extra de un transitorio tras sacar el ratón
 
 export class Island {
-    constructor() {
+    /**
+     * @param {Gio.Settings} settings
+     * @param {() => void} openPrefs  clic derecho en la isla
+     */
+    constructor(settings, openPrefs) {
+        this._settings = settings;
+        this._openPrefs = openPrefs;
         this._persistent = new Map();
         this._transients = [];
         this._cur = null;          // {item, mode, view}
@@ -33,7 +38,7 @@ export class Island {
         this._stageId = 0;
 
         this.actor = new St.Widget({
-            style_class: 'mi-island',
+            style_class: 'mi-island mi-custom',
             reactive: true,
             track_hover: true,
             clip_to_allocation: true,
@@ -201,8 +206,14 @@ export class Island {
         w = Math.max(1, Math.round(w));
         h = Math.max(1, Math.round(h));
         this.actor.set_size(w, h);
-        // Anclada por abajo: al expandirse crece hacia arriba.
-        this.actor.set_position(Math.round(this._cx - w / 2), Math.round(this._bottom - h));
+        // Anclada al borde elegido: abajo crece hacia arriba, arriba crece hacia abajo.
+        let x = this._anchorX - w / 2;
+        if (this._align === 'left')
+            x = this._anchorX;
+        else if (this._align === 'right')
+            x = this._anchorX - w;
+        const y = this._edge === 'top' ? this._anchorY : this._anchorY - h;
+        this.actor.set_position(Math.round(x), Math.round(y));
         this.actor.set_style(`border-radius: ${Math.max(0, Math.min(r, h / 2, w / 2)).toFixed(1)}px;`);
         // Las vistas se quedan centradas mientras la isla crece o encoge a su alrededor.
         for (const child of this.actor.get_children()) {
@@ -214,16 +225,31 @@ export class Island {
     // ---------- posición ----------
 
     _computeAnchor() {
-        // Abajo en el centro: la barra de GNOME ya ocupa arriba. Se usa el área de trabajo para
-        // no taparse con un panel inferior si algún día lo hay.
-        const idx = Main.layoutManager.primaryIndex;
-        const area = Main.layoutManager.getWorkAreaForMonitor(idx);
-        this._compactH = COMPACT_HEIGHT;
-        this._bottom = area.y + area.height - BOTTOM_MARGIN;
-        this._cx = area.x + area.width / 2;
+        // Se usa el área de trabajo: así nunca tapa la barra de arriba ni un panel inferior.
+        const st = this._settings;
+        const area = Main.layoutManager.getWorkAreaForMonitor(Main.layoutManager.primaryIndex);
+        const my = st.get_int('margin-vertical');
+        const mx = st.get_int('margin-horizontal');
+        this._compactH = st.get_int('size');
+        this._edge = st.get_string('position');
+        this._align = st.get_string('alignment');
+        this._anchorY = this._edge === 'top' ? area.y + my : area.y + area.height - my;
+        this._anchorX = {
+            left: area.x + mx,
+            right: area.x + area.width - mx,
+        }[this._align] ?? area.x + area.width / 2;
+    }
+
+    /** Ajustes de posición o tamaño cambiados: recolocar al momento. */
+    relayout() {
+        this._relayout();
+        if (this._inOverview && !this._settings.get_boolean('hide-in-overview'))
+            this._setOverview(false);
     }
 
     _setOverview(on) {
+        if (on && !this._settings.get_boolean('hide-in-overview'))
+            on = false;
         this._inOverview = on;
         this.actor.remove_all_transitions();
         if (on) {
@@ -253,6 +279,10 @@ export class Island {
     // ---------- interacción ----------
 
     _onClick(ev) {
+        if (ev.get_button() === Clutter.BUTTON_SECONDARY) {
+            this._openPrefs();
+            return Clutter.EVENT_STOP;
+        }
         if (!this._cur || ev.get_button() !== Clutter.BUTTON_PRIMARY)
             return Clutter.EVENT_PROPAGATE;
         const {item, mode} = this._cur;

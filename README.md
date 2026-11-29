@@ -24,7 +24,21 @@ happening. It steps aside while Activities is open, so it never covers the dash:
 - Notifications keep GNOME's rules: Do Not Disturb, low-urgency, full-screen and per-app
   banner settings all still apply, and everything still lands in the calendar list.
 - Size changes are driven by real damped springs (`src/spring.js`), not fixed curves.
-- No network access, no settings to set up.
+- No network access. Works out of the box; everything below is optional.
+
+## Settings
+
+Open them from the **Extensions** app (gear next to Material Island), or **right-click the island**.
+Every change is applied live, with a short preview on the island.
+
+- **Position:** bottom or top edge, left / centre / right, distance from the edge and the side,
+  pill height, hide in Activities.
+- **Colours:** presets (Material, Ink, Light, Mint, Sunset, Lavender) or your own background and
+  accent, plus background opacity. Text colour follows the background automatically.
+- **Activities:** turn music, notifications, volume/brightness and battery on or off (off gives the
+  job back to GNOME), and how long notifications stay.
+
+From a terminal: `gsettings --schemadir src/schemas set org.gnome.shell.extensions.material-island position top`.
 
 ## Install (from source)
 
@@ -46,7 +60,9 @@ gnome-extensions enable material-island@jotnar
 | `src/sources/notifications.js` | takes over `MessageTray._showNotification` |
 | `src/sources/osd.js` | takes over `Main.osdWindowManager.show` |
 | `src/sources/power.js` | UPower display device |
-| `src/stylesheet.css` | colours and type |
+| `src/stylesheet.css` | layout, type and default colours |
+| `src/theme.js` | turns the chosen colours into a generated stylesheet (auto text contrast) |
+| `src/prefs.js`, `src/schemas/` | the settings window and its keys |
 
 ## Testing without touching your session
 

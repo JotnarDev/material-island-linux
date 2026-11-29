@@ -1,4 +1,4 @@
-// La isla: una pastilla negra centrada en la barra superior que cambia de forma con muelles.
+// La isla: una pastilla negra centrada abajo en la pantalla que cambia de forma con muelles.
 //
 // Las fuentes (música, notificaciones, OSD, batería) le pasan "items":
 //   { id, priority, transient, duration, startExpanded, hasExpanded, buildView(mode), activate?() }
@@ -15,6 +15,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {SpringSet} from './spring.js';
 
 const EXPANDED_RADIUS = 28;
+const COMPACT_HEIGHT = 34;
+const BOTTOM_MARGIN = 12;     // px entre la isla y el borde inferior
 const FADE_OUT = 110;
 const FADE_IN = 160;
 const LEAVE_COLLAPSE = 2500;   // ms fuera de la isla expandida antes de recogerse
@@ -43,13 +45,20 @@ export class Island {
         Main.layoutManager.addTopChrome(this.actor, {affectsInputRegion: true, trackFullscreen: true});
 
         this._monitorsId = Main.layoutManager.connect('monitors-changed', () => this._relayout());
-        this._panelId = Main.panel.connect('notify::height', () => this._relayout());
+        this._workAreaId = global.display.connect('workareas-changed', () => this._relayout());
+        // En Actividades el dock ocupa el mismo sitio: la isla se aparta mientras tanto.
+        this._overviewIds = [
+            Main.overview.connect('showing', () => this._setOverview(true)),
+            Main.overview.connect('hidden', () => this._setOverview(false)),
+        ];
         this._computeAnchor();
 
         const h = this._compactH;
         this._springs = new SpringSet(this.actor, {w: h * 2, h: h * 0.5, r: h / 2}, v => this._applyFrame(v));
         this._springs.jump({w: h * 2, h: h * 0.5, r: h / 2});
         this.actor.reactive = false;
+        if (Main.overview.visible)
+            this._setOverview(true);
     }
 
     /** Altura de la pastilla compacta; las fuentes la usan para dimensionar sus vistas. */
@@ -150,8 +159,14 @@ export class Island {
         view.actor.ease({opacity: 255, duration: FADE_IN, delay: 70, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
 
         this.actor.reactive = true;
+        if (this._inOverview)
+            return this._finishRender(item, mode, changedItem);
         this.actor.remove_all_transitions();
         this.actor.ease({opacity: 255, duration: 120, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
+        this._finishRender(item, mode, changedItem);
+    }
+
+    _finishRender(item, mode, changedItem) {
         this._setExpandedTracking(mode === 'expanded' && !item.transient);
         if (changedItem)
             this._armTimer();
@@ -186,7 +201,8 @@ export class Island {
         w = Math.max(1, Math.round(w));
         h = Math.max(1, Math.round(h));
         this.actor.set_size(w, h);
-        this.actor.set_position(Math.round(this._cx - w / 2), this._top);
+        // Anclada por abajo: al expandirse crece hacia arriba.
+        this.actor.set_position(Math.round(this._cx - w / 2), Math.round(this._bottom - h));
         this.actor.set_style(`border-radius: ${Math.max(0, Math.min(r, h / 2, w / 2)).toFixed(1)}px;`);
         // Las vistas se quedan centradas mientras la isla crece o encoge a su alrededor.
         for (const child of this.actor.get_children()) {
@@ -198,18 +214,27 @@ export class Island {
     // ---------- posición ----------
 
     _computeAnchor() {
-        const mon = Main.layoutManager.primaryMonitor;
-        const pb = Main.layoutManager.panelBox;
-        const panelOnTop = pb.visible && Main.panel.height > 0 && Math.abs(pb.y - mon.y) < 2;
-        if (panelOnTop) {
-            const ph = Main.panel.height;
-            this._compactH = Math.max(22, Math.min(34, ph - 4));
-            this._top = mon.y + Math.floor((ph - this._compactH) / 2);
+        // Abajo en el centro: la barra de GNOME ya ocupa arriba. Se usa el área de trabajo para
+        // no taparse con un panel inferior si algún día lo hay.
+        const idx = Main.layoutManager.primaryIndex;
+        const area = Main.layoutManager.getWorkAreaForMonitor(idx);
+        this._compactH = COMPACT_HEIGHT;
+        this._bottom = area.y + area.height - BOTTOM_MARGIN;
+        this._cx = area.x + area.width / 2;
+    }
+
+    _setOverview(on) {
+        this._inOverview = on;
+        this.actor.remove_all_transitions();
+        if (on) {
+            this.actor.ease({
+                opacity: 0, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+                onComplete: () => this.actor.hide(),
+            });
         } else {
-            this._compactH = 32;
-            this._top = mon.y + 8;
+            this.actor.show();
+            this.actor.ease({opacity: this._cur ? 255 : 0, duration: 150, mode: Clutter.AnimationMode.EASE_OUT_QUAD});
         }
-        this._cx = mon.x + mon.width / 2;
     }
 
     _relayout() {
@@ -321,7 +346,9 @@ export class Island {
         this._clearTimer();
         this._setExpandedTracking(false);
         Main.layoutManager.disconnect(this._monitorsId);
-        Main.panel.disconnect(this._panelId);
+        global.display.disconnect(this._workAreaId);
+        for (const id of this._overviewIds)
+            Main.overview.disconnect(id);
         this._cur?.view.destroy?.();
         this._springs.destroy();
         this.actor.destroy();

@@ -1,7 +1,7 @@
 {
   "uuid": "material-island@jotnar",
   "name": "Material Island",
-  "description": "A dynamic island for the GNOME top bar, in Material 3 Expressive style: music, notifications, volume and brightness, charging.",
+  "description": "A dynamic island for the GNOME desktop, in Material 3 Expressive style: music, notifications, volume and brightness, charging.",
   "shell-version": ["46"],
   "url": "https://github.com/JotnarDev/material-island-linux",
   "version": 1,

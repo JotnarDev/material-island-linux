@@ -6,15 +6,16 @@
 </p>
 
 <p align="center"><b>The Material Island, now on the Linux desktop.</b><br>
-A dynamic island for the GNOME top bar, with Material 3 Expressive shapes and springs.</p>
+A dynamic island for the GNOME desktop, with Material 3 Expressive shapes and springs.</p>
 
 Sister project of [Material Island for Android](https://github.com/JotnarDev/material-island).
-It is a GNOME Shell extension (GNOME 46, X11 and Wayland) that sits over the clock in the
-middle of the top bar and changes shape for whatever is happening:
+It is a GNOME Shell extension (GNOME 46, X11 and Wayland) that floats at the bottom centre of
+the screen (the top bar is already up there), grows upwards and changes shape for whatever is
+happening. It steps aside while Activities is open, so it never covers the dash:
 
 | Activity | Compact | Expanded |
 |---|---|---|
-| **Music** (any MPRIS player: Spotify, Firefox, Chromium, Rhythmbox, mpv…) | album art · clock (title on hover) · equaliser | art, title, artist, live progress, previous / play-pause / next |
+| **Music** (any MPRIS player: Spotify, Firefox, Chromium, Rhythmbox, mpv…) | album art · title · equaliser | art, title, artist, live progress, previous / play-pause / next |
 | **Notifications** | — | banner with app icon, title, text, close and up to 3 actions |
 | **Volume, brightness, keyboard light, layout switch** | icon · level bar · value | — |
 | **Battery** | charging / charged / on battery / low (20 % and 10 %) | — |

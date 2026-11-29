@@ -1,5 +1,5 @@
 // Música: cualquier reproductor MPRIS (Spotify, Firefox, Chromium, Rhythmbox, mpv...).
-// Compacta: carátula · reloj (o título al pasar el ratón) · ecualizador.
+// Compacta: carátula · título · ecualizador.
 // Expandida: carátula grande, título, artista, progreso y controles.
 
 import GLib from 'gi://GLib';
@@ -7,7 +7,6 @@ import Gio from 'gi://Gio';
 import St from 'gi://St';
 import Shell from 'gi://Shell';
 import Clutter from 'gi://Clutter';
-import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {Art, Bars, LevelBar, iconButton, label, formatTime} from '../ui.js';
 
@@ -162,32 +161,14 @@ class CompactView {
         this.actor.set_style(`padding: 0 ${Math.round(h * 0.3)}px 0 ${Math.round(h * 0.18)}px;`);
         const artSize = h - Math.round(h * 0.3);
         this._art = new Art(artSize, Math.round(artSize * 0.3));
-        this._center = new St.Widget({layout_manager: new Clutter.BinLayout(), x_expand: true});
-        this._clock = label('', 'mi-compact-clock', {x_align: Clutter.ActorAlign.CENTER});
-        this._title = label('', 'mi-compact-title', {x_align: Clutter.ActorAlign.CENTER, opacity: 0});
-        this._center.add_child(this._clock);
-        this._center.add_child(this._title);
+        this._title = label('', 'mi-compact-title', {x_expand: true, x_align: Clutter.ActorAlign.CENTER});
         this._bars = new Bars(Math.round(h * 0.5));
         this._bars.actor.height = Math.round(h * 0.5);
         this.actor.add_child(this._art.actor);
-        this.actor.add_child(this._center);
+        this.actor.add_child(this._title);
         this.actor.add_child(this._bars.actor);
 
-        // La isla tapa el reloj de la barra: lo repetimos dentro.
-        this._clockSrc = Main.panel.statusArea.dateMenu?._clockDisplay ?? null;
-        this._clockId = this._clockSrc?.connect('notify::text', () => this._syncClock()) ?? 0;
-        this._syncClock();
         this.update();
-    }
-
-    _syncClock() {
-        this._clock.text = this._clockSrc?.text ?? GLib.DateTime.new_now_local().format('%H:%M');
-    }
-
-    setHover(hover) {
-        const mode = Clutter.AnimationMode.EASE_OUT_QUAD;
-        this._clock.ease({opacity: hover ? 0 : 255, duration: 150, mode});
-        this._title.ease({opacity: hover ? 255 : 0, duration: 150, mode});
     }
 
     update() {
@@ -201,8 +182,6 @@ class CompactView {
 
     destroy() {
         this._bars.destroy();
-        if (this._clockId)
-            this._clockSrc.disconnect(this._clockId);
     }
 }
 

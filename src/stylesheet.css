@@ -10,8 +10,7 @@
 
 .mi-compact { spacing: 10px; }
 
-.mi-compact-clock { font-weight: 600; font-size: 13px; color: #fff; }
-.mi-compact-title { font-weight: 600; font-size: 12.5px; color: #fff; max-width: 150px; }
+.mi-compact-title { font-weight: 600; font-size: 13px; color: #fff; max-width: 170px; }
 
 .mi-art { background-color: #1f1f1f; }
 .mi-art-fallback { color: #a8c7fa; }
